@@ -9,7 +9,6 @@
 
 import { SuiClient, SuiHTTPTransport, getFullnodeUrl } from '@mysten/sui/client';
 import { Transaction } from '@mysten/sui/transactions';
-import { Ed25519Keypair } from '@mysten/kms/edge';
 
 const TATUM_RPC_URL = process.env.NEXT_PUBLIC_TATUM_API_KEY
   ? `https://sui-${process.env.SUI_NETWORK || 'testnet'}.gateway.tatum.io`
@@ -24,7 +23,7 @@ export const CONTRACT_ADDRESS = process.env.NEXT_PUBLIC_CONTRACT_ADDRESS || '';
 export function getSuiClient(): SuiClient {
   const transport = new SuiHTTPTransport({
     url: TATUM_RPC_URL,
-    options: API_KEY ? {
+    rpc: API_KEY ? {
       headers: {
         'x-api-key': API_KEY,
       },
@@ -183,8 +182,8 @@ export async function issueCredential(params: {
       tx.pure.string(params.description),
       tx.pure.string(params.walrusBlobId),
       tx.pure.string(params.documentHash),
-      tx.pure.option('0x1::string::String', params.metadataUri || null),
-      tx.pure.option('0x1::u64::U64', params.expiresAt || null),
+      tx.pure.option('string', params.metadataUri || null),
+      tx.pure.option('u64', params.expiresAt || null),
     ],
   });
 
@@ -262,7 +261,7 @@ export async function revokeCredential(params: {
     arguments: [
       tx.object(params.credentialId),
       tx.object(params.issuerCapId),
-      tx.pure.option('0x1::string::String', params.reason || null),
+      tx.pure.option('string', params.reason || null),
     ],
   });
 

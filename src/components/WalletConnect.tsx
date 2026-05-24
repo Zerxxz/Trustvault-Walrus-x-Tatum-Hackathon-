@@ -1,26 +1,20 @@
 'use client';
 
 import { useState, useEffect } from 'react';
-import { SuiClient, getFullnodeUrl } from '@mysten/sui/client';
-import { ConnectModal, useCurrentAccount, useDisconnectWallet, useSuiClient } from '@mysten/wallet-kit';
+import { useWalletKit } from '@mysten/wallet-kit';
 import { Loader2, LogOut, Copy, Check, ExternalLink } from 'lucide-react';
 import toast from 'react-hot-toast';
 
 interface WalletConnectProps {
   onConnected?: (address: string) => void;
   onDisconnected?: () => void;
-  showModal?: boolean;
-  onCloseModal?: () => void;
 }
 
 export default function WalletConnect({ 
   onConnected, 
   onDisconnected,
-  showModal,
-  onCloseModal,
 }: WalletConnectProps) {
-  const currentAccount = useCurrentAccount();
-  const { disconnect } = useDisconnectWallet();
+  const { currentAccount, disconnect } = useWalletKit();
   const [copied, setCopied] = useState(false);
   const [mounted, setMounted] = useState(false);
 
@@ -31,10 +25,14 @@ export default function WalletConnect({
   useEffect(() => {
     if (currentAccount?.address) {
       onConnected?.(currentAccount.address);
-    } else {
+    }
+  }, [currentAccount, onConnected]);
+
+  useEffect(() => {
+    if (mounted && !currentAccount) {
       onDisconnected?.();
     }
-  }, [currentAccount, onConnected, onDisconnected]);
+  }, [mounted, currentAccount, onDisconnected]);
 
   const copyAddress = async () => {
     if (!currentAccount?.address) return;
@@ -44,9 +42,8 @@ export default function WalletConnect({
     toast.success('Address copied!');
   };
 
-  const handleDisconnect = () => {
-    disconnect();
-    onDisconnected?.();
+  const handleDisconnect = async () => {
+    await disconnect();
     toast.success('Wallet disconnected');
   };
 
@@ -65,20 +62,16 @@ export default function WalletConnect({
     );
   }
 
-  // If wallet not connected, show connect button
+  // If wallet not connected, render nothing visible (ConnectModal should be in provider wrapper)
+  // Or show a simple connect button
   if (!currentAccount) {
     return (
-      <>
-        <ConnectModal 
-          trigger={
-            <button className="btn-primary !py-2 !px-4 text-sm">
-              Connect Wallet
-            </button>
-          }
-          open={showModal}
-          onOpenChange={onCloseModal ? (open) => !open && onCloseModal() : undefined}
-        />
-      </>
+      <button 
+        className="btn-primary !py-2 !px-4 text-sm"
+        onClick={() => {/* Wallet modal should open automatically */}}
+      >
+        Connect Wallet
+      </button>
     );
   }
 

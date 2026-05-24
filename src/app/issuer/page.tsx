@@ -3,16 +3,10 @@
 import { useState, useEffect } from 'react';
 import { useRouter } from 'next/navigation';
 import Link from 'next/link';
-import dynamic from 'next/dynamic';
 import { Shield, ArrowLeft, Loader2, CheckCircle, AlertCircle, Info } from 'lucide-react';
 import WalletConnect from '@/components/WalletConnect';
 import FileUploader from '@/components/FileUploader';
 import toast from 'react-hot-toast';
-
-const SuiClientProvider = dynamic(
-  () => import('@mysten/wallet-kit').then(mod => mod.SuiClientProvider),
-  { ssr: false }
-);
 
 const networks = {
   testnet: {
